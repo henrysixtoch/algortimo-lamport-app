@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Resultados - Algoritmo de Lamport</title>
+<style>
+  :root { --azul: #1565C0; --verde: #2E7D32; --rojo: #C62828; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+    margin: 0; padding: 30px 15px; color: #263238;
+  }
+  .contenedor {
+    max-width: 1100px; margin: 0 auto; background: #fff;
+    border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); overflow: hidden;
+  }
+  .cabecera {
+    background: linear-gradient(120deg, var(--azul), #0D47A1);
+    color: white; padding: 26px 32px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .cabecera h1 { margin: 0; font-size: 1.35rem; }
+  .acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-exportar {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 18px; border-radius: 8px; text-decoration: none;
+    font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer;
+  }
+  .btn-pdf { background: var(--rojo); color: white; }
+  .btn-excel { background: var(--verde); color: white; }
+  .btn-volver { background: #ECEFF1; color: #263238; }
+  .tabla-wrap { padding: 28px 32px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  th { background: var(--azul); color: white; padding: 10px 8px; text-align: center; }
+  td { padding: 9px 8px; text-align: center; border-bottom: 1px solid #ECEFF1; }
+  tr:nth-child(even) td { background: #F5FAFF; }
+  .explicacion {
+    margin: 0 32px 28px; background: #FFF8E1; border-left: 5px solid #FFB300;
+    padding: 16px 20px; border-radius: 8px; font-size: 0.88rem; line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <div class="cabecera">
+    <h1>✅ Resultado de la simulación — Algoritmo de Lamport</h1>
+    <div class="acciones">
+      <a href="/exportar/pdf" class="btn-exportar btn-pdf">📄 Imprimir / PDF</a>
+      <a href="/exportar/excel" class="btn-exportar btn-excel">📊 Exportar Excel</a>
+      <a href="/" class="btn-exportar btn-volver">↩ Nueva simulación</a>
+    </div>
+  </div>
+
+  <div class="explicacion">
+    <strong>¿Qué pasó internamente?</strong> Cada paciente representa un proceso concurrente.
+    El algoritmo de Lamport asignó un <em>ticket</em> a cada uno (como tomar número en una panadería)
+    y los ordenó por (ticket, identificador de ventanilla), garantizando que la estación única de
+    extracción nunca fue usada por dos procesos a la vez (exclusión mutua) y que el orden de
+    atención respeta el orden de llegada de las solicitudes (equidad / FIFO).
+  </div>
+
+  <div class="tabla-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Orden de atención</th>
+          <th>Ventanilla</th>
+          <th>Ticket Lamport</th>
+          <th>Paciente</th>
+          <th>DNI</th>
+          <th>Examen solicitado</th>
+          <th>Hora de solicitud</th>
+          <th>Hora de atención</th>
+          <th>Duración (ms)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in registros %}
+        <tr>
+          <td><strong>{{ r.orden }}</strong></td>
+          <td>{{ r.ventanilla }}</td>
+          <td>{{ r.ticket_lamport }}</td>
+          <td>{{ r.paciente }}</td>
+          <td>{{ r.dni }}</td>
+          <td>{{ r.examen }}</td>
+          <td>{{ r.hora_solicitud }}</td>
+          <td>{{ r.hora_atencion }}</td>
+          <td>{{ r.duracion_ms }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

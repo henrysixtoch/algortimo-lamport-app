@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Laboratorio Clínico - Algoritmo de Lamport</title>
+<style>
+  :root {
+    --azul: #1565C0;
+    --azul-claro: #E3F2FD;
+    --gris: #607D8B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+    margin: 0;
+    padding: 30px 15px;
+    color: #263238;
+  }
+  .contenedor {
+    max-width: 950px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    overflow: hidden;
+  }
+  .cabecera {
+    background: linear-gradient(120deg, var(--azul), #0D47A1);
+    color: white;
+    padding: 28px 32px;
+  }
+  .cabecera h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  .cabecera p { margin: 0; opacity: 0.9; font-size: 0.92rem; }
+  .info-box {
+    background: var(--azul-claro);
+    border-left: 5px solid var(--azul);
+    padding: 16px 20px;
+    margin: 22px 32px 0;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  form { padding: 10px 32px 32px; }
+  .selector-cantidad {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .selector-cantidad label { font-weight: 600; }
+  select, input {
+    padding: 9px 12px;
+    border: 1px solid #CFD8DC;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .paciente-card {
+    border: 1px solid #CFD8DC;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    background: #FAFBFC;
+    position: relative;
+  }
+  .paciente-card .badge {
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    background: var(--azul);
+    color: white;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .grid-3 div { display: flex; flex-direction: column; gap: 4px; }
+  .grid-3 label { font-size: 0.78rem; color: var(--gris); font-weight: 600; }
+  .grid-3 input, .grid-3 select { width: 100%; }
+  .btn {
+    background: var(--azul);
+    color: white;
+    border: none;
+    padding: 13px 28px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.2s;
+  }
+  .btn:hover { background: #0D47A1; }
+  #campos-pacientes { margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <div class="cabecera">
+    <h1>🧪 Laboratorio Clínico Central — Gestión de Turnos</h1>
+    <p>Algoritmo de la Panadería de Lamport aplicado a la asignación concurrente de estación de extracción</p>
+  </div>
+
+  <div class="info-box">
+    <strong>Caso de uso real:</strong> Varias ventanillas de recepción registran pacientes
+    al mismo tiempo, pero existe una <strong>única estación de extracción de muestras</strong>.
+    El algoritmo de Lamport asigna un "número de turno" (ticket) a cada solicitud, igual que
+    en una panadería, garantizando exclusión mutua (nunca dos pacientes son atendidos a la vez)
+    y orden justo de atención (FIFO), incluso si las solicitudes llegan en el mismo instante.
+  </div>
+
+  <form action="/simular" method="POST" id="formulario">
+    <div class="selector-cantidad">
+      <label for="cantidad">¿Cuántos pacientes solicitan turno simultáneamente?</label>
+      <select id="cantidad" onchange="generarCampos(this.value)">
+        <option value="">Seleccionar...</option>
+        {% for i in range(2, 9) %}
+        <option value="{{ i }}">{{ i }} pacientes</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div id="campos-pacientes"></div>
+
+    <button type="submit" class="btn">▶ Ejecutar simulación de turnos</button>
+  </form>
+</div>
+
+<script>
+const examenes = ["Hemograma completo", "Glucosa en ayunas", "Perfil lipídico",
+                   "Orina completa", "Prueba COVID-19", "Perfil tiroideo", "Prueba de embarazo"];
+
+function generarCampos(n) {
+  const cont = document.getElementById("campos-pacientes");
+  cont.innerHTML = "";
+  if (!n) return;
+
+  cont.innerHTML += `<input type="hidden" name="cantidad" value="${n}">`;
+
+  for (let i = 0; i < n; i++) {
+    let opciones = examenes.map(e => `<option value="${e}">${e}</option>`).join("");
+    cont.innerHTML += `
+      <div class="paciente-card">
+        <span class="badge">Ventanilla ${ (i % 6) + 1 } · Solicitud #${i+1}</span>
+        <div class="grid-3">
+          <div>
+            <label>Nombre del paciente</label>
+            <input type="text" name="nombre_${i}" required placeholder="Ej. Ana Torres">
+          </div>
+          <div>
+            <label>DNI</label>
+            <input type="text" name="dni_${i}" required placeholder="Ej. 45123678">
+          </div>
+          <div>
+            <label>Tipo de examen</label>
+            <select name="examen_${i}" required>${opciones}</select>
+          </div>
+        </div>
+      </div>`;
+  }
+}
+</script>
+</body>
+</html>
